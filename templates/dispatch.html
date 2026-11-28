@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dispatcher Console | FlameGuard FSMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dispatch.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">FlameGuard Systems · FSMS</p>
+      <h1>Dispatcher Console</h1>
+    </div>
+    <span class="system-status" aria-label="System status: operational"><i></i> Dispatch desk online</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel registration-panel" aria-labelledby="register-heading">
+      <div class="panel-heading">
+        <div><p class="eyebrow">US1 · Emergency Incident Dispatch</p><h2 id="register-heading">Register emergency call</h2></div>
+        <span class="priority-badge">Priority response</span>
+      </div>
+      <div id="form-alert" class="alert" role="alert" aria-live="assertive" hidden></div>
+      <form id="incident-form" novalidate>
+        <div class="field full-width">
+          <label for="location">Incident location <span aria-hidden="true">*</span></label>
+          <input id="location" name="location" required autocomplete="street-address" placeholder="e.g. 14 Riverside Drive, Nairobi">
+          <p class="field-error" id="location-error"></p>
+        </div>
+        <div class="field">
+          <label for="incident-type">Incident type <span aria-hidden="true">*</span></label>
+          <select id="incident-type" name="incident_type" required>
+            <option value="">Select incident type</option>
+            <option value="fire">Fire</option>
+            <option value="rescue">Rescue</option>
+            <option value="hazardous_material">Hazardous material</option>
+            <option value="road_traffic_collision">Road traffic collision</option>
+            <option value="medical_emergency">Medical emergency</option>
+            <option value="other">Other emergency</option>
+          </select>
+          <p class="field-error" id="incident-type-error"></p>
+        </div>
+        <div class="field">
+          <label for="severity">Severity level <span aria-hidden="true">*</span></label>
+          <select id="severity" name="severity" required>
+            <option value="">Select severity</option>
+            <option value="low">Low</option><option value="medium">Medium</option>
+            <option value="high">High</option><option value="critical">Critical</option>
+          </select>
+          <p class="field-error" id="severity-error"></p>
+        </div>
+        <div class="field full-width">
+          <label for="details">Additional details <span class="optional">(optional)</span></label>
+          <textarea id="details" name="details" rows="3" maxlength="1000" placeholder="People at risk, access information, or other useful details"></textarea>
+        </div>
+        <button class="button button-danger full-width" id="dispatch-button" type="submit">
+          <span class="button-label">Dispatch incident</span><span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+    </section>
+
+    <aside class="panel timer-panel" aria-labelledby="timer-heading">
+      <div class="panel-heading"><div><p class="eyebrow">US1 service target</p><h2 id="timer-heading">Dispatch timer</h2></div></div>
+      <div class="timer" id="dispatch-timer" data-state="idle" aria-live="polite">00:00</div>
+      <p class="timer-state" id="timer-state">Waiting for a new incident</p>
+      <div class="progress-track" aria-hidden="true"><div id="timer-progress"></div></div>
+      <p class="timer-note">Target: nearest available crew dispatched within 60 seconds.</p>
+      <div id="crew-summary" class="crew-summary" hidden>
+        <p class="eyebrow">Dispatch response</p><dl>
+          <div><dt>Recommended crew</dt><dd id="recommended-crew">—</dd></div>
+          <div><dt>Assigned crew</dt><dd id="assigned-crew">—</dd></div>
+          <div><dt>Station</dt><dd id="assigned-station">—</dd></div>
+          <div><dt>Status</dt><dd id="deployment-status">—</dd></div>
+        </dl>
+      </div>
+    </aside>
+
+    <section class="panel incidents-panel" aria-labelledby="incidents-heading">
+      <div class="panel-heading"><div><p class="eyebrow">Operational log</p><h2 id="incidents-heading">Logged emergency calls</h2></div><button class="button button-secondary" id="refresh-button" type="button">Refresh</button></div>
+      <div id="list-alert" class="alert" role="status" aria-live="polite" hidden></div>
+      <div class="table-wrap"><table><caption class="sr-only">Emergency incidents logged in the system</caption><thead><tr><th scope="col">Incident</th><th scope="col">Location</th><th scope="col">Type</th><th scope="col">Severity</th><th scope="col">Logged</th><th scope="col">Crew / status</th></tr></thead><tbody id="incident-rows"><tr><td colspan="6" class="table-message">Loading incidents…</td></tr></tbody></table></div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/dispatch.js') }}" defer></script>
+</body>
+</html>
