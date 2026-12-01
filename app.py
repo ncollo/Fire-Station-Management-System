@@ -1,14 +1,12 @@
-"""Minimal Flask shell for Audry's US1 Dispatcher Console.
-
-The incident API is intentionally not implemented here. It remains owned by the
-US1 backend developer and is consumed by the browser at /api/incidents.
-"""
+"""Minimal Flask shell for FSMS Dispatcher Console (US1) and Roster Module (US2)."""
 
 from flask import Flask, render_template
+from routes.roster import roster_bp
 
 
 def create_app() -> Flask:
     app = Flask(__name__)
+    app.register_blueprint(roster_bp)
 
     @app.get("/")
     def index():
