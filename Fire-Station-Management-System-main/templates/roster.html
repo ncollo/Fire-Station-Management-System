@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fire Chief Dashboard - Roster</title>
+    <!-- Using Bootstrap for quick styling -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .status-badge { padding: 5px 10px; border-radius: 15px; font-weight: bold; }
+        .status-Available { background-color: #d4edda; color: #155724; }
+        .status-On-Duty { background-color: #cce5ff; color: #004085; }
+        .status-Off-Duty { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Fire Chief Dashboard: Firefighter Roster</h2>
+        <hr>
+
+        <!-- Filters -->
+        <div class="row mb-3" id="filterControls">
+            <div class="col-md-3">
+                <label>Station</label>
+                <select class="form-select" id="filterStation">
+                    <option value="">All Stations</option>
+                    <option value="Station 1">Station 1</option>
+                    <option value="Station 2">Station 2</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Shift</label>
+                <select class="form-select" id="filterShift">
+                    <option value="">All Shifts</option>
+                    <option value="Day">Day</option>
+                    <option value="Night">Night</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Availability</label>
+                <select class="form-select" id="filterAvailability">
+                    <option value="">All Statuses</option>
+                    <option value="Available">Available</option>
+                    <option value="On Duty">On Duty</option>
+                    <option value="Off Duty">Off Duty</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-primary w-100" onclick="applyFilters()">Apply Filters</button>
+            </div>
+        </div>
+
+        <!-- Roster Table -->
+        <table class="table table-hover border">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Station</th>
+                    <th>Shift</th>
+                    <th>Current Status</th>
+                    <th>Update Status (Live)</th>
+                </tr>
+            </thead>
+            <tbody id="rosterTableBody">
+                <!-- Rows will be populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Mock data - In reality, you fetch this from your backend GET endpoint
+        let rosterData = [
+            { id: 1, name: "John Smith", station: "Station 1", shift: "Day", status: "Available" },
+            { id: 2, name: "Sky Tyler", station: "Station 2", shift: "Night", status: "On Duty" },
+            { id: 3, name: "Mike Johnson", station: "Station 1", shift: "Night", status: "Off Duty" }
+        ];
+
+        function renderTable(data) {
+            const tbody = document.getElementById('rosterTableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(firefighter => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${firefighter.name}</td>
+                    <td>${firefighter.station}</td>
+                    <td>${firefighter.shift}</td>
+                    <td><span class="status-badge status-${firefighter.status.replace(' ', '-')}">${firefighter.status}</span></td>
+                    <td>
+                        <select class="form-select form-select-sm" onchange="updateStatus(${firefighter.id}, this.value)">
+                            <option value="Available" ${firefighter.status === 'Available' ? 'selected' : ''}>Available</option>
+                            <option value="On Duty" ${firefighter.status === 'On Duty' ? 'selected' : ''}>On Duty</option>
+                            <option value="Off Duty" ${firefighter.status === 'Off Duty' ? 'selected' : ''}>Off Duty</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function applyFilters() {
+            const station = document.getElementById('filterStation').value;
+            const shift = document.getElementById('filterShift').value;
+            const availability = document.getElementById('filterAvailability').value;
+
+            const filteredData = rosterData.filter(f => {
+                return (!station || f.station === station) &&
+                       (!shift || f.shift === shift) &&
+                       (!availability || f.status === availability);
+            });
+            renderTable(filteredData);
+        }
+
+        function updateStatus(id, newStatus) {
+            // Here you would call your PATCH endpoint (e.g., /api/roster/1)
+            console.log(`PATCH Request to /api/roster/${id} with status: ${newStatus}`);
+            
+            // Update local data for immediate UI feedback
+            const firefighter = rosterData.find(f => f.id === id);
+            if (firefighter) {
+                firefighter.status = newStatus;
+                applyFilters(); // Re-render to update the badge color
+            }
+        }
+
+        // Initial render
+        renderTable(rosterData);
+    </script>
+</body>
+</html>

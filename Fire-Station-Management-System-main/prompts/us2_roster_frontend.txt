@@ -1,0 +1,14 @@
+Create a Fire Chief Dashboard UI for managing the firefighter roster.
+
+Requirements:
+1. Create a file named templates/roster.html.
+2. Include a table displaying: Firefighter Name, Station, Shift, and Current Status.
+3. Add dropdown filters above the table for:
+   - Station
+   - Shift (Day, Night)
+   - Availability (Available, On Duty, Off Duty)
+4. The "Current Status" should be visually distinct using badge colors (e.g., Green for Available, Blue for On Duty, Red for Off Duty).
+5. Next to each firefighter, add a dropdown selector to update their live status. When changed, it should trigger a PATCH request to the backend API endpoint.
+6. Use Bootstrap 5 for styling and vanilla JavaScript for the filtering and API calls.
+
+Please write the HTML/JS code for templates/roster.html and provide the necessary route in app.py to serve this page.
