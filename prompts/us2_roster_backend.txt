@@ -1,0 +1,20 @@
+Act as a senior Python/Flask engineer. Implement the backend REST API endpoints for User Story 2 (US2: Real-Time Firefighter Roster Module) for our Fire Station Management System (FSMS).
+
+Context & Shared Contract:
+- Integrate with existing shared data structures in `models.py` and in-memory/persistent store in `store.py`.
+- Each firefighter record includes `id`, `name`, `rank`, `station`, `shift`, `status`, and `assigned_incident_id` (optional/nullable).
+- Valid statuses are strictly: "available", "on-call", and "deployed".
+
+Requirements:
+1. `GET /api/roster`:
+   - Return HTTP 200 with a JSON list of all on-duty firefighters matching optional query parameters: `station`, `shift`, and `status` (case-insensitive matching).
+   - If an invalid `status` filter is passed, return HTTP 400 with a clear JSON error message.
+2. `PATCH /api/roster/<firefighter_id>/status`:
+   - Accept a JSON payload containing `status` (and optional `incident_id`).
+   - Return HTTP 404 if `firefighter_id` does not exist.
+   - Return HTTP 400 if `status` is missing or not in {"available", "on-call", "deployed"}.
+   - Double-Deployment Prevention: If the firefighter's current status is already "deployed" and the request attempts to set status to "deployed" (or assign them to a new incident without releasing them first), reject the request with HTTP 409 Conflict and an explanatory error message.
+   - When transitioning away from "deployed" (to "available" or "on-call"), clear `assigned_incident_id`.
+   - Return HTTP 200 with the updated firefighter JSON object.
+
+Write clean, modular Flask Blueprint code with docstrings and inline comments ready for two-member peer review and pytest unit testing.
