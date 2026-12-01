@@ -1,22 +1,28 @@
-"""Minimal Flask shell for FSMS Dispatcher Console (US1) and Roster Module (US2)."""
+"""Flask application entrypoint for FSMS Dispatcher Console (US1) and Roster Module (US2)."""
+
+from __future__ import annotations
 
 from flask import Flask, render_template
+
+from routes.incidents import incidents_bp
 from routes.roster import roster_bp
 
 
 def create_app() -> Flask:
-    app = Flask(__name__)
-    app.register_blueprint(roster_bp)
+    """Create and configure the Flask application with US1 and US2 blueprints."""
+    application = Flask(__name__)
+    application.register_blueprint(incidents_bp)
+    application.register_blueprint(roster_bp)
 
-    @app.get("/")
+    @application.get("/")
     def index():
         return render_template("dispatch.html")
 
-    @app.get("/dispatch")
+    @application.get("/dispatch")
     def dispatch_console():
         return render_template("dispatch.html")
 
-    return app
+    return application
 
 
 app = create_app()

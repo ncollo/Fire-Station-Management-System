@@ -1,0 +1,23 @@
+# Collins Ndung'u — US1 Backend & Shared Foundation Peer-Review Checklist
+
+Per Mandatory Group Governance Rule #1, every AI-generated function must be reviewed and unit-tested by at least **two Subgroup A members** before merging into `main`.
+
+| File / Function | Review Focus | Unit Test Evidence (`tests/test_dispatch.py`) | Reviewer 1 (Naomi Sanaipei) | Reviewer 2 (Audry Imbukwa) | Merge Status |
+|---|---|---|---|---|---|
+| `models.py` / `utc_now_iso` | UTC ISO-8601 timestamp formatting | `test_successful_dispatch_updates_crew_status_and_meets_sla` | Pending | Pending | Pending |
+| `models.py` / `Firefighter.to_dict` | JSON serialization compatibility with US1 & US2 | `test_us1_and_us2_shared_store_integration` | Pending | Pending | Pending |
+| `models.py` / `Incident.dispatch_duration_seconds` & `to_dict` | Non-negative SLA duration calculation (`<= 60s`) and serialization | `test_successful_dispatch_updates_crew_status_and_meets_sla` | Pending | Pending | Pending |
+| `store.py` / `reset_store`, `get_all_incidents`, `get_incident_by_id`, `save_incident` | Shared store compatibility with US2 `routes/roster.py` and in-place reset | `test_get_incidents_and_single_incident_endpoints`, `test_us1_and_us2_shared_store_integration` | Pending | Pending | Pending |
+| `services/dispatch_service.py` / `_resolve_coordinates`, `_location_distance` | Deterministic Nairobi station/district proximity matching | `test_successful_dispatch_updates_crew_status_and_meets_sla`, `test_nearest_crew_selected_by_station_proximity` | Pending | Pending | Pending |
+| `services/dispatch_service.py` / `_require_non_empty_str`, `_parse_severity` | Required field and severity enum validation (`400`) | `test_validation_rejection_returns_400`, `test_invalid_json_body_returns_400` | Pending | Pending | Pending |
+| `services/dispatch_service.py` / `find_nearest_available_crew` | Excludes `deployed` personnel, prioritizes nearest + `available`, raises `409` when empty | `test_double_deployment_prevention`, `test_conflict_409_when_all_firefighters_unavailable` | Pending | Pending | Pending |
+| `services/dispatch_service.py` / `create_and_dispatch_incident` | Atomic crew assignment, `deployed` + `assigned_incident_id` update, SLA timestamps | `test_successful_dispatch_updates_crew_status_and_meets_sla`, `test_us1_and_us2_shared_store_integration` | Pending | Pending | Pending |
+| `services/dispatch_service.py` / `list_incidents`, `get_incident`, `serialize_incident` | Incident retrieval, `404` handling, and Audry UI summary fields (`assigned_crew`, `assigned_station`) | `test_get_incidents_and_single_incident_endpoints`, `test_successful_dispatch_updates_crew_status_and_meets_sla` | Pending | Pending | Pending |
+| `routes/incidents.py` / `log_and_dispatch_incident`, `get_all_incidents_route`, `get_single_incident` | HTTP status mapping (`201`, `200`, `400`, `404`, `409`) and `error`/`message` envelope | All tests in `tests/test_dispatch.py` | Pending | Pending | Pending |
+| `app.py` / `create_app` | Blueprint registration for both `incidents_bp` (US1) and `roster_bp` (US2) | `tests/test_app.py` (2 passed), `tests/test_dispatch.py` (12 passed) | Pending | Pending | Pending |
+
+## Automated Test Summary (Pre-Review)
+- Command: `python -m pytest -v`
+- Result: **14 passed** (`tests/test_app.py`: 2 passed, `tests/test_dispatch.py`: 12 passed).
+
+> This checklist intentionally contains no fabricated approvals or reviewer signatures. Naomi Sanaipei and Audry Imbukwa must review the Pull Request from `feat/us1-backend-collins` into `main` and update their sign-offs before merging.
