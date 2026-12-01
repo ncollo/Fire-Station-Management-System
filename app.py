@@ -22,6 +22,10 @@ def create_app() -> Flask:
     def dispatch_console():
         return render_template("dispatch.html")
 
+    @application.route('/chief/dashboard/roster')
+    def fire_chief_roster():
+        return render_template('roster.html')
+
     return application
 
 
