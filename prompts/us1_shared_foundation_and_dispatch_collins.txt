@@ -65,3 +65,6 @@ yes
 @[Fire-Station-Management-System#5:Add unit tests for Roster & Dispatch + Hill Climbing check (For Review)]
 let us review this pr and provide the next steps
 [User confirmed: "yes" to pull main, wire templates/roster.html to live /api/roster endpoints, apply Naomi's 4 US1 backend review fixes, and implement the Hill-Climbing SBSE regression test suite.]
+
+--- Prompt 6 (2026-12-05): Complete Remaining Repo Polish & Milestone 5 Report Draft ---
+now let's do everything that is remaining even milestone 5

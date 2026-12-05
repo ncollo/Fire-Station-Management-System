@@ -16,8 +16,9 @@ Per Mandatory Group Governance Rule #1, every AI-generated function must be revi
 | `routes/incidents.py` / `log_and_dispatch_incident`, `get_all_incidents_route`, `get_single_incident` | HTTP status mapping (`201`, `200`, `400`, `404`, `409`) and `error`/`message` envelope | All tests in `tests/test_dispatch.py` | Approved with comments (Naomi Sanaipei, 2 Dec 2026). The 404 message gets extra quotes from KeyError. | Pending | Pending |
 | `app.py` / `create_app` | Blueprint registration for both `incidents_bp` (US1) and `roster_bp` (US2) | `tests/test_app.py` (2 passed), `tests/test_dispatch.py` (12 passed) | Approved (Naomi Sanaipei, 2 Dec 2026) | Pending | Pending |
 
-## Automated Test Summary (Pre-Review)
+## Automated Test Summary & Review Remediation
+- Naomi Sanaipei's 4 review findings from PR #4 were remediated in commit `e665ea8` (LookupError 404 message, strict station/location matching, `threading.Lock()` concurrency guard, and `available`-before-`on-call` + `partial_dispatch` metadata) with regression tests added to `tests/test_dispatch.py`.
 - Command: `python -m pytest -v`
-- Result: **14 passed** (`tests/test_app.py`: 2 passed, `tests/test_dispatch.py`: 12 passed).
+- Result: **44 passed, 0 failed** (`tests/test_app.py`: 2, `tests/test_dispatch.py`: 16, `tests/test_sam_unit_tests.py`: 24, `tests/test_sbse_hill_climbing.py`: 2).
 
-> This checklist intentionally contains no fabricated approvals or reviewer signatures. Naomi Sanaipei and Audry Imbukwa must review the Pull Request from `feat/us1-backend-collins` into `main` and update their sign-offs before merging.
+> This checklist intentionally contains no fabricated approvals or reviewer signatures. Naomi Sanaipei's sign-off is recorded above; Audry Imbukwa's second-member sign-off remains pending human completion.
