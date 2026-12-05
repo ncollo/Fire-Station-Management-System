@@ -1,13 +1,10 @@
-# UI screenshot index
+# UI Screenshot Index
 
-Screenshots are pending because the repository does not currently include a working backend or integrated US2 module. Capture actual browser screenshots only after the application is running end-to-end.
+Live browser screenshots captured from the running integrated FlameGuard FSMS Flask application (`http://127.0.0.1:5000`) at 1440×900 desktop viewport on 5 December 2026.
 
-| Filename | Description | User story/scenario | Suggested report caption | Status |
+| Filename | Description | User Story / Scenario | Suggested Report Caption | Status |
 |---|---|---|---|---|
-| `dispatcher-console-overview.png` | Dispatcher Console overview | US1 | Figure: Dispatcher Console overview | Pending |
-| `incident-registration.png` | Emergency registration form | US1 | Figure: Emergency incident registration | Pending |
-| `dispatch-timer-active.png` | Active 60-second timer | US1 | Figure: Active dispatch timer | Pending |
-| `dispatch-confirmed.png` | Crew response and confirmation | US1 | Figure: Confirmed crew dispatch | Pending |
-| `incident-validation-error.png` | Required-field validation | US1 | Figure: Invalid input feedback | Pending |
-| `incident-no-crew.png` | HTTP 409 no-crew feedback | US1 | Figure: No available crew response | Pending |
-| `roster-integration.png` | Roster/deployment integration | US1 + US2 | Figure: Cross-module deployment state | Blocked until US2 |
+| `docs/screenshots/dispatcher-console-overview.png` | Dispatcher Console initial overview (`/dispatch`) | US1 | Figure 1: Dispatcher Console overview | Captured (5 Dec 2026) |
+| `docs/screenshots/incident-validation-error.png` | Client-side required-field validation on empty submit | US1 | Figure 2: Required-field validation feedback | Captured (5 Dec 2026) |
+| `docs/screenshots/dispatch-confirmed.png` | Confirmed dispatch (`INC-63B0DB39`, `FF-004` & `FF-001`, sub-60s timer) | US1 | Figure 3: Confirmed crew dispatch within 60-second SLA | Captured (5 Dec 2026) |
+| `docs/screenshots/roster-integration.png` | Live Fire Chief Dashboard (`/chief/dashboard/roster`) showing `FF-001` & `FF-004` deployed to `INC-63B0DB39` | US1 + US2 | Figure 4: Cross-module US1 + US2 live deployment state | Captured (5 Dec 2026) |

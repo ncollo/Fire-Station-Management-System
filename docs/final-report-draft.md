@@ -251,14 +251,16 @@ Please write the HTML/JS code for templates/roster.html and provide the necessar
 
 ## Section 9: Running System UI Screenshots
 
-*(Audry Imbukwa: capture from the running integrated Flask server at `http://127.0.0.1:5000/dispatch` and `http://127.0.0.1:5000/chief/dashboard/roster`, following `docs/screenshot-index.md`.)*
+Live browser screenshots captured from the running integrated FlameGuard FSMS Flask application (`http://127.0.0.1:5000`) on 5 December 2026 (indexed in `docs/screenshot-index.md`):
 
-1. `[INSERT SCREENSHOT: dispatcher-console-overview.png]` — Dispatcher Console overview (`/dispatch`).
-2. `[INSERT SCREENSHOT: incident-registration.png]` — Emergency incident registration form.
-3. `[INSERT SCREENSHOT: dispatch-confirmed.png]` — Confirmed crew dispatch, assigned station, and sub-60s timer.
-4. `[INSERT SCREENSHOT: incident-validation-error.png]` — HTTP `400` / client validation feedback.
-5. `[INSERT SCREENSHOT: incident-no-crew.png]` — HTTP `409 Conflict` no-available-crew feedback.
-6. `[INSERT SCREENSHOT: roster-integration.png]` — Live Fire Chief Dashboard (`/chief/dashboard/roster`) reflecting the newly deployed firefighter and `assigned_incident_id` from US1.
+1. **Figure 1 — Dispatcher Console Overview (`/dispatch`):**
+   ![Dispatcher Console Overview](screenshots/dispatcher-console-overview.png)
+2. **Figure 2 — Required-Field Validation Feedback (`/dispatch`):**
+   ![Required-Field Validation Feedback](screenshots/incident-validation-error.png)
+3. **Figure 3 — Confirmed Crew Dispatch Within 60-Second SLA (`INC-63B0DB39` — `FF-004` & `FF-001`):**
+   ![Confirmed Crew Dispatch](screenshots/dispatch-confirmed.png)
+4. **Figure 4 — Integrated US1 + US2 Live Fire Chief Dashboard (`/chief/dashboard/roster` reflecting `FF-001` & `FF-004` deployed to `INC-63B0DB39`):**
+   ![Cross-Module Live Deployment State](screenshots/roster-integration.png)
 
 ---
 
