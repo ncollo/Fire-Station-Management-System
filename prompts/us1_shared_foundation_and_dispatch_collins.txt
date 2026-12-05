@@ -60,3 +60,8 @@ have you addressed the above part?
 
 --- Prompt 4 (2026-12-01): Create Peer-Review Checklist & Feature Branch ---
 yes
+
+--- Prompt 5 (2026-12-05): PR #5 Review, Live Roster UI Integration, Naomi Review Fixes & SBSE Hill-Climbing Suite ---
+@[Fire-Station-Management-System#5:Add unit tests for Roster & Dispatch + Hill Climbing check (For Review)]
+let us review this pr and provide the next steps
+[User confirmed: "yes" to pull main, wire templates/roster.html to live /api/roster endpoints, apply Naomi's 4 US1 backend review fixes, and implement the Hill-Climbing SBSE regression test suite.]

@@ -238,3 +238,84 @@ def test_us1_and_us2_shared_store_integration(client):
     )
     assert redispatch_res.status_code == 201
     assert redispatch_res.get_json()["assigned_crew_ids"] == ["FF-004"]
+
+
+def test_not_found_404_message_has_no_extra_quotes(client):
+    """Naomi review fix #1: 404 message does not include KeyError repr quotes."""
+    res = client.get("/api/incidents/INC-MISSING")
+    assert res.status_code == 404
+    assert res.get_json()["error"] == "Incident 'INC-MISSING' not found."
+
+
+def test_short_location_does_not_match_every_station():
+    """Naomi review fix #2: short strings like 'st' do not falsely match distance 0."""
+    from services.dispatch_service import _location_distance
+
+    for ff in get_all_firefighters():
+        assert _location_distance("st", ff) == float("inf")
+
+
+def test_available_outranks_on_call_and_partial_dispatch_flagged(client):
+    """Naomi review fix #4: available responders beat on-call and partial dispatch is flagged."""
+    # Deploy FF-005 (Industrial Area, available) so only FF-003 (Industrial Area, on-call)
+    # remains there, while FF-001 (Central, available) and FF-004 (Westlands, available) are available.
+    get_firefighter_by_id("FF-005")["status"] = "deployed"
+
+    res = client.post(
+        "/api/incidents",
+        json={
+            "location": "Industrial Area",
+            "incident_type": "fire",
+            "severity": "low",
+        },
+    )
+    assert res.status_code == 201
+    data = res.get_json()
+    # Available responder FF-001 (Central) outranks on-call FF-003 (Industrial Area)
+    assert data["assigned_crew_ids"] == ["FF-001"]
+    assert data["requested_crew_size"] == 1
+    assert data["partial_dispatch"] is False
+
+    # Now deploy FF-004 so only 1 responder (FF-003 on-call) remains for a critical call (needs 3)
+    get_firefighter_by_id("FF-004")["status"] = "deployed"
+    partial_res = client.post(
+        "/api/incidents",
+        json={
+            "location": "Industrial Area",
+            "incident_type": "fire",
+            "severity": "critical",
+        },
+    )
+    assert partial_res.status_code == 201
+    partial_data = partial_res.get_json()
+    assert partial_data["assigned_crew_ids"] == ["FF-003"]
+    assert partial_data["requested_crew_size"] == 3
+    assert partial_data["partial_dispatch"] is True
+
+
+def test_concurrent_dispatches_never_double_assign():
+    """Naomi review fix #3: threading lock prevents concurrent calls picking the same crew."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from services.dispatch_service import NoAvailableCrewError, create_and_dispatch_incident
+
+    def attempt_dispatch(idx: int):
+        try:
+            return create_and_dispatch_incident(
+                location="Central Fire Station",
+                incident_type="fire",
+                severity="low",
+                details=f"Concurrent call {idx}",
+            )
+        except NoAvailableCrewError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(attempt_dispatch, range(6)))
+
+    dispatched = [inc for inc in results if inc is not None]
+    # Seed store has 4 non-deployed firefighters (FF-001, FF-003, FF-004, FF-005)
+    assert len(dispatched) == 4
+    all_assigned = [cid for inc in dispatched for cid in inc.assigned_crew_ids]
+    assert len(all_assigned) == len(set(all_assigned))
+    assert "FF-002" not in all_assigned

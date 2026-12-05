@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import threading
 import uuid
 from typing import Any, Optional
 
@@ -31,8 +32,11 @@ class NoAvailableCrewError(RuntimeError):
     """Raised when no non-deployed firefighters are available for dispatch."""
 
 
-class IncidentNotFoundError(KeyError):
+class IncidentNotFoundError(LookupError):
     """Raised when an incident ID does not exist in the shared store."""
+
+
+_DISPATCH_LOCK = threading.Lock()
 
 
 CREW_SIZE_BY_SEVERITY: dict[IncidentSeverity, int] = {
@@ -85,10 +89,7 @@ def _location_distance(incident_location: str, firefighter: dict[str, Any]) -> f
     ff_station = str(firefighter.get("station", "")).strip().lower()
     ff_loc = str(firefighter.get("location") or ff_station).strip().lower()
 
-    if (
-        (ff_loc and (ff_loc in inc_norm or inc_norm in ff_loc))
-        or (ff_station and (ff_station in inc_norm or inc_norm in ff_station))
-    ):
+    if (ff_loc and ff_loc in inc_norm) or (ff_station and ff_station in inc_norm):
         return 0.0
 
     inc_coords = _resolve_coordinates(inc_norm)
@@ -131,8 +132,8 @@ def find_nearest_available_crew(
     ranked = sorted(
         candidates,
         key=lambda ff: (
-            _location_distance(incident_location, ff),
             0 if str(ff.get("status", "")).strip().lower() == FirefighterStatus.AVAILABLE.value else 1,
+            _location_distance(incident_location, ff),
             str(ff.get("station", "")),
             str(ff.get("id", "")),
         ),
@@ -154,27 +155,28 @@ def create_and_dispatch_incident(
     clean_details = details.strip() if isinstance(details, str) else ""
 
     created_at = utc_now_iso()
-    crew = find_nearest_available_crew(clean_location, parsed_severity)
-    incident_id = f"INC-{uuid.uuid4().hex[:8].upper()}"
+    with _DISPATCH_LOCK:
+        crew = find_nearest_available_crew(clean_location, parsed_severity)
+        incident_id = f"INC-{uuid.uuid4().hex[:8].upper()}"
 
-    for member in crew:
-        member["status"] = FirefighterStatus.DEPLOYED.value
-        member["assigned_incident_id"] = incident_id
-        save_firefighter(member)
+        for member in crew:
+            member["status"] = FirefighterStatus.DEPLOYED.value
+            member["assigned_incident_id"] = incident_id
+            save_firefighter(member)
 
-    dispatched_at = utc_now_iso()
-    incident = Incident(
-        id=incident_id,
-        location=clean_location,
-        incident_type=clean_type,
-        severity=parsed_severity,
-        status=IncidentStatus.DISPATCHED,
-        details=clean_details,
-        assigned_crew_ids=[member["id"] for member in crew],
-        created_at=created_at,
-        dispatched_at=dispatched_at,
-    )
-    return save_incident(incident)
+        dispatched_at = utc_now_iso()
+        incident = Incident(
+            id=incident_id,
+            location=clean_location,
+            incident_type=clean_type,
+            severity=parsed_severity,
+            status=IncidentStatus.DISPATCHED,
+            details=clean_details,
+            assigned_crew_ids=[member["id"] for member in crew],
+            created_at=created_at,
+            dispatched_at=dispatched_at,
+        )
+        return save_incident(incident)
 
 
 def list_incidents() -> list[Incident]:
@@ -201,9 +203,12 @@ def serialize_incident(incident: Incident) -> dict[str, Any]:
     crew_summary = ", ".join(f"{ff['name']} ({ff['id']})" for ff in crew_records)
     stations = list(dict.fromkeys(ff["station"] for ff in crew_records if ff.get("station")))
 
+    requested_crew_size = CREW_SIZE_BY_SEVERITY[incident.severity]
     payload["recommended_crew"] = crew_summary
     payload["assigned_crew"] = crew_summary
     payload["assigned_station"] = ", ".join(stations)
     payload["deployment_status"] = incident.status.value
+    payload["requested_crew_size"] = requested_crew_size
+    payload["partial_dispatch"] = len(incident.assigned_crew_ids) < requested_crew_size
     payload["assigned_crew_details"] = crew_records
     return payload

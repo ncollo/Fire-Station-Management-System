@@ -4,32 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fire Chief Dashboard - Roster</title>
-    <!-- Using Bootstrap for quick styling -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        .status-badge { padding: 5px 10px; border-radius: 15px; font-weight: bold; }
-        .status-Available { background-color: #d4edda; color: #155724; }
-        .status-On-Duty { background-color: #cce5ff; color: #004085; }
-        .status-Off-Duty { background-color: #f8d7da; color: #721c24; }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: capitalize;
+        }
+        .status-available { background-color: #d4edda; color: #155724; }
+        .status-on-call { background-color: #fff3cd; color: #856404; }
+        .status-deployed { background-color: #f8d7da; color: #721c24; }
     </style>
 </head>
-<body>
-    <div class="container mt-5">
-        <h2>Fire Chief Dashboard: Firefighter Roster</h2>
+<body class="bg-light">
+    <div class="container mt-4 mb-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <p class="text-muted mb-0 small">FlameGuard Systems &middot; FSMS (US2)</p>
+                <h2 class="mb-0">Fire Chief Dashboard: Firefighter Roster</h2>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/dispatch" class="btn btn-outline-secondary btn-sm">Dispatcher Console (US1)</a>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="refreshRosterBtn">Refresh</button>
+            </div>
+        </div>
         <hr>
 
+        <div id="rosterAlert" class="alert d-none" role="alert"></div>
+
         <!-- Filters -->
-        <div class="row mb-3" id="filterControls">
+        <div class="row g-3 mb-4" id="filterControls">
             <div class="col-md-3">
-                <label>Station</label>
+                <label class="form-label" for="filterStation">Station</label>
                 <select class="form-select" id="filterStation">
                     <option value="">All Stations</option>
-                    <option value="Station 1">Station 1</option>
-                    <option value="Station 2">Station 2</option>
+                    <option value="Central Fire Station">Central Fire Station</option>
+                    <option value="Industrial Area Station">Industrial Area Station</option>
+                    <option value="Westlands Station">Westlands Station</option>
                 </select>
             </div>
             <div class="col-md-3">
-                <label>Shift</label>
+                <label class="form-label" for="filterShift">Shift</label>
                 <select class="form-select" id="filterShift">
                     <option value="">All Shifts</option>
                     <option value="Day">Day</option>
@@ -37,94 +54,184 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label>Availability</label>
+                <label class="form-label" for="filterAvailability">Availability</label>
                 <select class="form-select" id="filterAvailability">
                     <option value="">All Statuses</option>
-                    <option value="Available">Available</option>
-                    <option value="On Duty">On Duty</option>
-                    <option value="Off Duty">Off Duty</option>
+                    <option value="available">Available</option>
+                    <option value="on-call">On-Call</option>
+                    <option value="deployed">Deployed</option>
                 </select>
             </div>
             <div class="col-md-3 d-flex align-items-end">
-                <button class="btn btn-primary w-100" onclick="applyFilters()">Apply Filters</button>
+                <button type="button" class="btn btn-primary w-100" id="applyFiltersBtn">Apply Filters</button>
             </div>
         </div>
 
         <!-- Roster Table -->
-        <table class="table table-hover border">
-            <thead class="table-dark">
-                <tr>
-                    <th>Name</th>
-                    <th>Station</th>
-                    <th>Shift</th>
-                    <th>Current Status</th>
-                    <th>Update Status (Live)</th>
-                </tr>
-            </thead>
-            <tbody id="rosterTableBody">
-                <!-- Rows will be populated by JS -->
-            </tbody>
-        </table>
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table table-hover border mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Rank</th>
+                        <th>Station</th>
+                        <th>Shift</th>
+                        <th>Current Status</th>
+                        <th>Assigned Incident</th>
+                        <th>Update Status (Live)</th>
+                    </tr>
+                </thead>
+                <tbody id="rosterTableBody">
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-3">Loading live roster...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <script>
-        // Mock data - In reality, you fetch this from your backend GET endpoint
-        let rosterData = [
-            { id: 1, name: "John Smith", station: "Station 1", shift: "Day", status: "Available" },
-            { id: 2, name: "Sky Tyler", station: "Station 2", shift: "Night", status: "On Duty" },
-            { id: 3, name: "Mike Johnson", station: "Station 1", shift: "Night", status: "Off Duty" }
-        ];
+        const rosterTableBody = document.getElementById('rosterTableBody');
+        const rosterAlert = document.getElementById('rosterAlert');
+        const filterStation = document.getElementById('filterStation');
+        const filterShift = document.getElementById('filterShift');
+        const filterAvailability = document.getElementById('filterAvailability');
 
-        function renderTable(data) {
-            const tbody = document.getElementById('rosterTableBody');
-            tbody.innerHTML = '';
-            
-            data.forEach(firefighter => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${firefighter.name}</td>
-                    <td>${firefighter.station}</td>
-                    <td>${firefighter.shift}</td>
-                    <td><span class="status-badge status-${firefighter.status.replace(' ', '-')}">${firefighter.status}</span></td>
-                    <td>
-                        <select class="form-select form-select-sm" onchange="updateStatus(${firefighter.id}, this.value)">
-                            <option value="Available" ${firefighter.status === 'Available' ? 'selected' : ''}>Available</option>
-                            <option value="On Duty" ${firefighter.status === 'On Duty' ? 'selected' : ''}>On Duty</option>
-                            <option value="Off Duty" ${firefighter.status === 'Off Duty' ? 'selected' : ''}>Off Duty</option>
-                        </select>
-                    </td>
-                `;
-                tbody.appendChild(row);
+        function showAlert(message, type = 'danger') {
+            rosterAlert.textContent = message;
+            rosterAlert.className = `alert alert-${type}`;
+        }
+
+        function hideAlert() {
+            rosterAlert.className = 'alert d-none';
+            rosterAlert.textContent = '';
+        }
+
+        function buildQueryString() {
+            const params = new URLSearchParams();
+            if (filterStation.value) params.set('station', filterStation.value);
+            if (filterShift.value) params.set('shift', filterShift.value);
+            if (filterAvailability.value) params.set('status', filterAvailability.value);
+            const qs = params.toString();
+            return qs ? `?${qs}` : '';
+        }
+
+        function renderTable(roster) {
+            rosterTableBody.replaceChildren();
+            if (!Array.isArray(roster) || roster.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 8;
+                td.className = 'text-center text-muted py-3';
+                td.textContent = 'No firefighters match the selected filters.';
+                tr.appendChild(td);
+                rosterTableBody.appendChild(tr);
+                return;
+            }
+
+            roster.forEach((ff) => {
+                const tr = document.createElement('tr');
+
+                const idTd = document.createElement('td');
+                idTd.textContent = ff.id;
+
+                const nameTd = document.createElement('td');
+                nameTd.textContent = ff.name;
+
+                const rankTd = document.createElement('td');
+                rankTd.textContent = ff.rank || '—';
+
+                const stationTd = document.createElement('td');
+                stationTd.textContent = ff.station;
+
+                const shiftTd = document.createElement('td');
+                shiftTd.textContent = ff.shift;
+
+                const statusTd = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = `status-badge status-${ff.status}`;
+                badge.textContent = ff.status;
+                statusTd.appendChild(badge);
+
+                const incidentTd = document.createElement('td');
+                incidentTd.textContent = ff.assigned_incident_id || '—';
+
+                const actionTd = document.createElement('td');
+                const select = document.createElement('select');
+                select.className = 'form-select form-select-sm';
+                select.setAttribute('aria-label', `Update status for ${ff.name}`);
+
+                [
+                    { value: 'available', label: 'Available' },
+                    { value: 'on-call', label: 'On-Call' },
+                    { value: 'deployed', label: 'Deployed' },
+                ].forEach((opt) => {
+                    const option = document.createElement('option');
+                    option.value = opt.value;
+                    option.textContent = opt.label;
+                    if (ff.status === opt.value) option.selected = true;
+                    select.appendChild(option);
+                });
+
+                select.addEventListener('change', () => updateStatus(ff.id, select.value));
+                actionTd.appendChild(select);
+
+                tr.append(idTd, nameTd, rankTd, stationTd, shiftTd, statusTd, incidentTd, actionTd);
+                rosterTableBody.appendChild(tr);
             });
         }
 
-        function applyFilters() {
-            const station = document.getElementById('filterStation').value;
-            const shift = document.getElementById('filterShift').value;
-            const availability = document.getElementById('filterAvailability').value;
-
-            const filteredData = rosterData.filter(f => {
-                return (!station || f.station === station) &&
-                       (!shift || f.shift === shift) &&
-                       (!availability || f.status === availability);
-            });
-            renderTable(filteredData);
-        }
-
-        function updateStatus(id, newStatus) {
-            // Here you would call your PATCH endpoint (e.g., /api/roster/1)
-            console.log(`PATCH Request to /api/roster/${id} with status: ${newStatus}`);
-            
-            // Update local data for immediate UI feedback
-            const firefighter = rosterData.find(f => f.id === id);
-            if (firefighter) {
-                firefighter.status = newStatus;
-                applyFilters(); // Re-render to update the badge color
+        async function loadRoster() {
+            try {
+                const response = await fetch(`/api/roster${buildQueryString()}`, {
+                    headers: { Accept: 'application/json' },
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showAlert(data.error || `Failed to load roster (HTTP ${response.status}).`);
+                    return;
+                }
+                renderTable(data.roster || []);
+            } catch (error) {
+                showAlert('Unable to reach /api/roster. Ensure the Flask server is running.');
             }
         }
 
-        // Initial render
-        renderTable(rosterData);
+        async function updateStatus(id, newStatus) {
+            hideAlert();
+            try {
+                const response = await fetch(`/api/roster/${encodeURIComponent(id)}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({ status: newStatus }),
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showAlert(data.error || `Unable to update ${id} (HTTP ${response.status}).`);
+                    await loadRoster();
+                    return;
+                }
+                showAlert(`Updated ${id} to "${newStatus}".`, 'success');
+                await loadRoster();
+            } catch (error) {
+                showAlert(`Network error while updating ${id}.`);
+            }
+        }
+
+        document.getElementById('applyFiltersBtn').addEventListener('click', () => {
+            hideAlert();
+            loadRoster();
+        });
+        document.getElementById('refreshRosterBtn').addEventListener('click', () => {
+            hideAlert();
+            loadRoster();
+        });
+
+        loadRoster();
     </script>
 </body>
 </html>
