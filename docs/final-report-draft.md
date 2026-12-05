@@ -158,14 +158,94 @@ Peer review directly caught and eliminated five concrete defects prior to final 
 
 ## Section 8: Verbatim AI Prompt Archive
 
-Per Mandatory Group Governance Rule #2, all archived verbatim prompts are stored in `prompts/`:
+Per Mandatory Group Governance Rule #2, all archived verbatim prompts stored in `prompts/` are reproduced below in full:
 
-- **Subgroup A — Shared Foundation, US1 Backend, Integration & SBSE (`prompts/us1_shared_foundation_and_dispatch_collins.txt`):** Full verbatim prompt log from 26 Nov – 5 Dec 2026 (Collins Ndung'u).
-- **Subgroup B — US2 Roster Backend (`prompts/us2_roster_backend.txt`):** Verbatim prompt for `GET /api/roster` and `PATCH /api/roster/<firefighter_id>/status` (Jones Kisilu).
-- **Subgroup B — US2 Roster Frontend (`prompts/us2_roster_frontend.txt`):** Verbatim prompt for `templates/roster.html` and `/chief/dashboard/roster` (Brinner Wainaina).
-- **Pending Additions (Team Action):** Append verbatim prompts from Audry Imbukwa (US1 frontend) and Samuel Njuguna (US2 test suite) if used.
+### 8.1 Subgroup A — Shared Foundation, US1 Backend, Integration & SBSE (`prompts/us1_shared_foundation_and_dispatch_collins.txt`)
 
-*(Insert full text of each file from `prompts/` directly into the Word/PDF appendix of Section 8 during final formatting.)*
+```text
+=== Verbatim AI Prompts — Collins Ndung'u (Subgroup A Lead: Shared Foundation & US1 Backend) ===
+
+--- Prompt 1 (2026-11-26): Shared Foundation & US1 Emergency Incident Dispatch Module ---
+You are helping build the Fire Station Management System (FSMS) for FlameGuard Systems using Python and Flask. We are working in the `FlameGuardSystems/fsms` repository.
+
+Build the shared foundation and Subgroup A's Emergency Incident Dispatch Module (US1) so that Subgroup B (US2: Firefighter Roster Module) can later plug in without integration conflicts. Keep the code clean, modular, well-typed, and minimalist.
+
+Create the following files:
+1. `models.py` (Shared Data Model) — FirefighterStatus, IncidentSeverity, IncidentStatus, Firefighter, Incident with dispatch_duration_seconds and to_dict().
+2. `store.py` (Shared In-Memory Data Store) — shared firefighters and incidents collections with realistic seed data.
+3. `contract.md` (Shared Flask REST API Contract) — base URL http://localhost:5000/api, schemas and status codes (200, 201, 400, 404, 409) for US1 and US2.
+4. `services/dispatch_service.py` & `routes/incidents.py` (Subgroup A — US1 Implementation) — POST /api/incidents, GET /api/incidents, GET /api/incidents/<incident_id>.
+5. `app.py` & `templates/dispatch.html` (Flask App Entrypoint & Minimalist Dispatcher UI).
+6. `tests/test_dispatch.py` (Unit Tests using pytest).
+7. `prompts/.gitkeep` & `requirements.txt`.
+
+After creating the files, run `pytest` to confirm all tests pass.
+https://github.com/ncollo/Fire-Station-Management-System.git there's the link to the repo
+
+--- Prompt 2 (2026-12-01): Git Pull & US1 + US2 Integration ---
+I want us to carefully perform all my tasks and first before we begin, let us git pull from github and if there's any .clarifications you need let me know
+[Attached: Member Task Allocation Plan: Milestones 4 & 5 PDF]
+
+--- Prompt 3 (2026-12-01): Two-Member Peer Review Governance Check ---
+Every AI-generated function must be reviewed and unit-tested by at least two subgroup members before merging.
+have you addressed the above part?
+
+--- Prompt 4 (2026-12-01): Create Peer-Review Checklist & Feature Branch ---
+yes
+
+--- Prompt 5 (2026-12-05): PR #5 Review, Live Roster UI Integration, Naomi Review Fixes & SBSE Hill-Climbing Suite ---
+@[Fire-Station-Management-System#5:Add unit tests for Roster & Dispatch + Hill Climbing check (For Review)]
+let us review this pr and provide the next steps
+
+--- Prompt 6 (2026-12-05): Complete Remaining Repo Polish & Milestone 5 Report Draft ---
+now let's do everything that is remaining even milestone 5
+```
+
+### 8.2 Subgroup B — US2 Roster Backend (`prompts/us2_roster_backend.txt`)
+
+```text
+Act as a senior Python/Flask engineer. Implement the backend REST API endpoints for User Story 2 (US2: Real-Time Firefighter Roster Module) for our Fire Station Management System (FSMS).
+
+Context & Shared Contract:
+- Integrate with existing shared data structures in `models.py` and in-memory/persistent store in `store.py`.
+- Each firefighter record includes `id`, `name`, `rank`, `station`, `shift`, `status`, and `assigned_incident_id` (optional/nullable).
+- Valid statuses are strictly: "available", "on-call", and "deployed".
+
+Requirements:
+1. `GET /api/roster`:
+   - Return HTTP 200 with a JSON list of all on-duty firefighters matching optional query parameters: `station`, `shift`, and `status` (case-insensitive matching).
+   - If an invalid `status` filter is passed, return HTTP 400 with a clear JSON error message.
+2. `PATCH /api/roster/<firefighter_id>/status`:
+   - Accept a JSON payload containing `status` (and optional `incident_id`).
+   - Return HTTP 404 if `firefighter_id` does not exist.
+   - Return HTTP 400 if `status` is missing or not in {"available", "on-call", "deployed"}.
+   - Double-Deployment Prevention: If the firefighter's current status is already "deployed" and the request attempts to set status to "deployed" (or assign them to a new incident without releasing them first), reject the request with HTTP 409 Conflict and an explanatory error message.
+   - When transitioning away from "deployed" (to "available" or "on-call"), clear `assigned_incident_id`.
+   - Return HTTP 200 with the updated firefighter JSON object.
+
+Write clean, modular Flask Blueprint code with docstrings and inline comments ready for two-member peer review and pytest unit testing.
+```
+
+### 8.3 Subgroup B — US2 Roster Frontend (`prompts/us2_roster_frontend.txt`)
+
+```text
+Create a Fire Chief Dashboard UI for managing the firefighter roster.
+
+Requirements:
+1. Create a file named templates/roster.html.
+2. Include a table displaying: Firefighter Name, Station, Shift, and Current Status.
+3. Add dropdown filters above the table for:
+   - Station
+   - Shift (Day, Night)
+   - Availability (Available, On Duty, Off Duty)
+4. The "Current Status" should be visually distinct using badge colors (e.g., Green for Available, Blue for On Duty, Red for Off Duty).
+5. Next to each firefighter, add a dropdown selector to update their live status. When changed, it should trigger a PATCH request to the backend API endpoint.
+6. Use Bootstrap 5 for styling and vanilla JavaScript for the filtering and API calls.
+
+Please write the HTML/JS code for templates/roster.html and provide the necessary route in app.py to serve this page.
+```
+
+*(Pending teammate additions: Audry Imbukwa's US1 frontend prompts and Samuel Njuguna's US2 test prompts, if AI-assisted.)*
 
 ---
 
